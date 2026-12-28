@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="kant-microsite-config" type="application/json">{"title":"nora-wasm-demo","relay":"","room":"","gateways":["https://ipfs-public.jmikedupont2.workers.dev/ipfs/","https://solana.solfunmeme.com/pastebin/ipfs/"],"relays":["https://ipfs-public.jmikedupont2.workers.dev/relay"]}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NORA static GUI — published data, relay, IPFS</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 64rem; padding: 1.25rem 1rem 4rem;
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: #0c1014; color: #dbe2ea; }
+  h1 { font-size: 1.4rem; margin: 0 0 .2rem; }
+  h2 { font-size: 1rem; margin: 1.6rem 0 .5rem; color: #9fb0c2;
+       text-transform: uppercase; letter-spacing: .05em; }
+  a { color: #7fb6ff; word-break: break-all; }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82em; }
+  .muted { color: #8b98a8; }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  .card { border: 1px solid #22303f; background: #101820; border-radius: .6rem;
+          padding: .9rem 1rem; margin: .8rem 0; }
+  input, textarea, select { background: #0a0f14; color: #dbe2ea; border: 1px solid #263647;
+          border-radius: .4rem; padding: .45rem .55rem; font: inherit; min-width: 0; }
+  input[type=text] { flex: 1 1 16rem; }
+  textarea { width: 100%; }
+  button { background: #1e6b45; color: #eaffef; border: 1px solid #2f9a66;
+           border-radius: .4rem; padding: .45rem .8rem; font: inherit; cursor: pointer; }
+  button.ghost { background: transparent; color: #dbe2ea; border-color: #2a3a4c; }
+  button:disabled { opacity: .45; cursor: wait; }
+  table { width: 100%; border-collapse: collapse; margin-top: .4rem; }
+  th, td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid #1b2735; vertical-align: top; }
+  th { color: #9fb0c2; font-weight: 500; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .chip { display: inline-block; padding: .1rem .45rem; border-radius: 999px;
+          font-size: .72rem; border: 1px solid #2f4a63; color: #9fc6ff; margin-right: .25rem; }
+  .ok { color: #8df08d; } .err { color: #ff8f8f; } .warn { color: #ffd166; }
+  .log { max-height: 14rem; overflow: auto; background: #080c10; border: 1px solid #1c2835;
+         border-radius: .4rem; padding: .55rem .65rem; margin-top: .5rem; white-space: pre-wrap; }
+  .msg { padding: .3rem 0; border-bottom: 1px solid #14202c; }
+  .msg .who { color: #8b98a8; font-size: .8em; margin-right: .4rem; }
+  .pill { padding: .1rem .5rem; border-radius: .4rem; background: #142231; color: #9fc6ff; font-size: .78rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>NORA static GUI</h1>
+<section class="card" id="artifacts" style="margin-top:.8rem">
+  <h2 style="margin-top:0">Artifacts — files of this site</h2>
+  <table>
+    <thead><tr><th>file</th><th>role</th><th class="num">bytes</th><th>sha256</th><th>CID</th><th>mirrors</th></tr></thead>
+    <tbody>
+    <tr><td><code>nora.wasm</code></td><td>wasm</td><td class="num">52660</td><td class="mono">ada542300b5e4830…</td><td class="mono">bafkreifnuvbdac26jayjbt2tgdncmyzgru2rrag2e6mmf7f2urgtq343de</td><td><a href="https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreifnuvbdac26jayjbt2tgdncmyzgru2rrag2e6mmf7f2urgtq343de">ipfs-public</a> · <a href="https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/nora.wasm">nora</a></td></tr>
+<tr><td><code>nora-wasm.js</code></td><td>javascript</td><td class="num">3133</td><td class="mono">14f694f1baadc557…</td><td class="mono">bafkreiau62kpdovnyvlzrhx4rllrkh43xr42qcf7s4ewj7fbdtc6aij56y</td><td><a href="https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreiau62kpdovnyvlzrhx4rllrkh43xr42qcf7s4ewj7fbdtc6aij56y">ipfs-public</a> · <a href="https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/nora-wasm.js">nora</a></td></tr>
+<tr><td><code>nora-room.js</code></td><td>javascript</td><td class="num">16752</td><td class="mono">6a01396a66584a6e…</td><td class="mono">bafkreidkae4wuzsyjjxiwvy4bszdshgz2j7tkuiffno54oajgenaimazii</td><td><a href="https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreidkae4wuzsyjjxiwvy4bszdshgz2j7tkuiffno54oajgenaimazii">ipfs-public</a> · <a href="https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/nora-room.js">nora</a></td></tr>
+<tr><td><code>demo.html</code></td><td>demo</td><td class="num">8814</td><td class="mono">b7898c641fd056a2…</td><td class="mono">bafkreifxrgggih6qk2reigee4zbz3dwwrnpacndpagn6od23i2fmsfatse</td><td><a href="https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreifxrgggih6qk2reigee4zbz3dwwrnpacndpagn6od23i2fmsfatse">ipfs-public</a> · <a href="https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/demo.html">nora</a></td></tr>
+<tr><td><code>gui.html</code></td><td>gui</td><td class="num">28416</td><td class="mono">a4bbf852a147f1e2…</td><td class="mono">bafkreifexp4ffikh6hro4gzhexs3grsszmsibm4fg3h6xafguzyw5svvbe</td><td><a href="https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreifexp4ffikh6hro4gzhexs3grsszmsibm4fg3h6xafguzyw5svvbe">ipfs-public</a> · <a href="https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/gui.html">nora</a></td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="margin:.5rem 0 0">All published data: <a href="data/published.json">data/published.json</a> ·
+  <a href="artifacts.json">artifacts.json</a> · <a href="about">about, operations and full published data index</a></p>
+</section>
+<p class="muted">Served statically from this page. It reads published data from IPFS mirrors or the nora
+raw registry, and it unlocks a room through the relay when a key is given. A mirror that answers a
+quota limit (HTTP 402/403/429) or an error is skipped and the next one is tried.</p>
+<p class="row"><span id="status" class="pill">starting…</span>
+<a href="./">gui</a> <a href="about">about</a> <a href="demo">demo</a>
+<a href="artifacts.json">artifacts.json</a> <a href="data/published.json">published.json</a></p>
+
+<section class="card" id="config-card">
+  <h2 style="margin-top:0">Config — URL and local storage</h2>
+  <div class="row">
+    <label class="muted">Relays</label>
+    <input type="text" id="cfg-relays" placeholder="https://ipfs-public.jmikedupont2.workers.dev/relay,https://ipfs-public.jmikedupont2.workers.dev/relay">
+  </div>
+  <div class="row" style="margin-top:.4rem">
+    <label class="muted">IPFS gateways</label>
+    <input type="text" id="cfg-gateways" placeholder="https://ipfs-public.jmikedupont2.workers.dev/ipfs/">
+  </div>
+  <div class="row" style="margin-top:.4rem">
+    <label class="muted">Room</label><input type="text" id="cfg-room" placeholder="room name (or leave empty to derive from key)">
+    <label class="muted">Key</label><input type="text" id="cfg-key" placeholder="64 hex chars (room secret)">
+    <label class="muted">Peer</label><input type="text" id="cfg-peer" placeholder="your name">
+  </div>
+  <p class="muted">URL forms: <code>?relay=…</code> <code>?relays=a,b</code> <code>?key=…</code>
+  <code>?room=…</code> <code>?invite=…</code> <code>?gateway=…</code> <code>?cid=…</code> <code>?url=…</code>
+  <code>?data=…</code>, also after <code>#</code>. Stored in localStorage under
+  <code>nora.relays</code>, <code>nora.gateways</code>, <code>nora.room</code>, <code>nora.key</code>,
+  <code>nora.peer</code>, <code>nora.manual</code>.</p>
+  <div class="row">
+    <button id="cfg-save">Save config</button>
+    <button id="cfg-reset" class="ghost">Clear saved config</button>
+    <span id="cfg-status" class="muted"></span>
+  </div>
+</section>
+
+<section id="published">
+  <h2>Published data nodes</h2>
+  <p class="muted">Each row is a published object. Fetch tries the static copy on this site first, then
+  the IPFS gateways, then nora raw; it checks the sha256 with nora.wasm.</p>
+  <table>
+    <thead><tr><th>name</th><th>group</th><th class="num">bytes</th><th>sha256</th><th>mirrors</th><th></th></tr></thead>
+    <tbody id="pub-body"><tr><td colspan="6" class="muted">loading data/published.json…</td></tr></tbody>
+  </table>
+  <div id="pub-result" class="log" hidden></div>
+</section>
+
+<section id="unlock">
+  <h2>Unlock data with a key</h2>
+  <p class="muted">Give a 32-byte room key (64 hex) or an invite code. The room name is
+  <code>witness(key)</code>. The page reads the room from each relay in order and decrypts KZPUB1
+  file records with the key. Nothing leaves this browser except the relay read.</p>
+  <div class="row">
+    <button id="unlock-btn">Unlock room</button>
+    <button id="unlock-invite" class="ghost">Read invite from URL</button>
+    <a id="loader-link" href="https://ipfs-public.jmikedupont2.workers.dev/loader" target="_blank" rel="noopener">Open the full loader ↗</a>
+    <span id="unlock-status" class="muted"></span>
+  </div>
+  <div id="unlock-log" class="log" hidden></div>
+  <div id="room-msgs"></div>
+  <div id="room-records"></div>
+</section>
+
+<section id="manual">
+  <h2>Manual data via URL</h2>
+  <p class="muted">Paste a URL, an IPFS CID, or raw text/JSON. CID fetches try every gateway in order.
+  A URL is fetched directly; if it fails, the gateways are tried for the same path.</p>
+  <div class="row">
+    <input type="text" id="manual-input" placeholder="https://… or bafkrei… or raw text">
+    <button id="manual-load">Load</button>
+    <button id="manual-clear" class="ghost">Clear history</button>
+  </div>
+  <textarea id="manual-text" rows="3" placeholder="…or paste raw data (JSON, hex, text) here"></textarea>
+  <div class="row" style="margin-top:.4rem">
+    <button id="manual-text-load" class="ghost">Use pasted text</button>
+    <span id="manual-status" class="muted"></span>
+  </div>
+  <div id="manual-history" class="row" style="margin-top:.5rem"></div>
+  <div id="manual-result" class="log" hidden></div>
+</section>
+
+<script type="module">
+import * as Nora from './nora-wasm.js';
+import {
+  parseInvite, witness, hexToBytes, bytesToHex, parseRoomLines,
+  kzpubRecords, decodeRecord, fileName, latestByName,
+} from './nora-room.js';
+
+const LS = {
+  relays: 'nora.relays', gateways: 'nora.gateways', room: 'nora.room',
+  key: 'nora.key', peer: 'nora.peer', manual: 'nora.manual',
+};
+const PUBLIC_IPFS = 'https://ipfs-public.jmikedupont2.workers.dev/ipfs/';
+const PUBLIC_RELAY = 'https://ipfs-public.jmikedupont2.workers.dev/relay';
+const PUBLIC_LOADER = 'https://ipfs-public.jmikedupont2.workers.dev/loader';
+const NORA_RAW = 'https://solana.solfunmeme.com/nora/raw/';
+const PASTE_IPFS = 'https://solana.solfunmeme.com/pastebin/ipfs/';
+
+const state = {
+  relays: [], gateways: [], room: '', key: '', peer: '',
+  manual: [], cool: new Map(), published: null, wasm: null,
+};
+
+function splitList(s) {
+  return String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+}
+function uniq(a) { return [...new Set(a.filter(Boolean))]; }
+function parseParams(part) {
+  const out = {};
+  if (!part) return out;
+  for (const [k, v] of new URLSearchParams(part)) out[k] = v;
+  return out;
+}
+function hashParams() {
+  const h = location.hash.replace(/^#/, '');
+  if (!h || h.includes(':')) return {}; // a kzinvite hash is not a query
+  return parseParams(h);
+}
+function micrositeConfig() {
+  const el = document.getElementById('kant-microsite-config');
+  if (!el) return {};
+  try { return JSON.parse(el.textContent); } catch { return {}; }
+}
+function readLS(name, fallback) {
+  try { const v = localStorage.getItem(name); return v ? JSON.parse(v) : fallback; }
+  catch { return fallback; }
+}
+function writeLS(name, value) {
+  try { localStorage.setItem(name, JSON.stringify(value)); } catch {}
+}
+
+function loadConfig() {
+  const cfg = micrositeConfig();
+  const q = { ...hashParams(), ...parseParams(location.search.slice(1)) };
+  const storedRelays = readLS(LS.relays, null);
+  const storedGateways = readLS(LS.gateways, null);
+  state.relays = uniq([
+    ...splitList(q.relays), q.relay,
+    ...(storedRelays || []),
+    ...C(cfg.relays), cfg.relay,
+    location.origin,
+    PUBLIC_RELAY,
+  ]).filter((u) => /^https?:\/\//.test(u)).map((u) => u.replace(/\/+$/, ''));
+  state.gateways = uniq([
+    ...splitList(q.gateways), q.gateway,
+    ...(storedGateways || []),
+    ...C(cfg.gateways), cfg.gateway,
+    PUBLIC_IPFS, PASTE_IPFS,
+  ]).map((u) => u.replace(/\/*$/, '/'));
+  state.room = q.room || readLS(LS.room, '') || cfg.room || '';
+  state.key = (q.key || readLS(LS.key, '') || '').toLowerCase();
+  state.peer = q.peer || readLS(LS.peer, '') || cfg.peer || 'guest';
+  state.manual = readLS(LS.manual, []);
+  if (q.invite || String(location.hash).match(/[0-9a-f:]{40,}/)) {
+    const inv = parseInvite(q.invite || location.hash);
+    if (inv) applyInvite(inv);
+  }
+  if (q.cid) state.pendingCid = q.cid;
+  if (q.url) state.pendingUrl = q.url;
+  if (q.data) state.pendingData = q.data;
+}
+function C(v) { return Array.isArray(v) ? v : (v ? [v] : []); }
+
+function applyInvite(inv) {
+  for (const r of inv.relays || [inv.relay]) {
+    if (!state.relays.includes(r)) state.relays.unshift(r);
+  }
+  state.key = bytesToHex(inv.secret);
+  state.peer = inv.peer || state.peer || 'guest';
+  state.room = '';
+}
+
+function roomName() {
+  if (state.room) return state.room;
+  if (/^[0-9a-f]{64}$/.test(state.key)) return witness(hexToBytes(state.key));
+  const inv = parseInvite(state.key);
+  if (inv) { applyInvite(inv); return witness(inv.secret); }
+  return '';
+}
+
+function renderConfig() {
+  document.getElementById('cfg-relays').value = state.relays.join(',');
+  document.getElementById('cfg-gateways').value = state.gateways.join(',');
+  document.getElementById('cfg-room').value = state.room;
+  document.getElementById('cfg-key').value = state.key;
+  document.getElementById('cfg-peer').value = state.peer;
+  updateLoaderLink();
+}
+function saveConfig() {
+  state.relays = uniq(splitList(document.getElementById('cfg-relays').value)).map((u) => u.replace(/\/+$/, ''));
+  state.gateways = uniq(splitList(document.getElementById('cfg-gateways').value)).map((u) => u.replace(/\/*$/, '/'));
+  state.room = document.getElementById('cfg-room').value.trim();
+  state.key = document.getElementById('cfg-key').value.trim().toLowerCase();
+  state.peer = document.getElementById('cfg-peer').value.trim() || 'guest';
+  writeLS(LS.relays, state.relays);
+  writeLS(LS.gateways, state.gateways);
+  writeLS(LS.room, state.room);
+  writeLS(LS.key, state.key);
+  writeLS(LS.peer, state.peer);
+  document.getElementById('cfg-status').textContent = 'saved in localStorage';
+  renderConfig();
+}
+function updateLoaderLink() {
+  const a = document.getElementById('loader-link');
+  const inv = parseInvite(state.key);
+  let href = PUBLIC_LOADER;
+  if (inv) href += '#' + inv.code;
+  else if (/^[0-9a-f]{64}$/.test(state.key)) {
+    const relay = (state.relays[0] || PUBLIC_RELAY);
+    const hex = (s) => bytesToHex(new TextEncoder().encode(s));
+    href += '#' + [hex('kzinvite'), hex(relay), state.key, hex(state.peer || 'guest')].join(':');
+  }
+  a.href = href;
+}
+
+function baseOf(url) {
+  try { return new URL(url, location.href).origin; } catch { return url; }
+}
+function isCooling(mirror) {
+  const until = state.cool.get(mirror);
+  return until && until > Date.now();
+}
+function markCool(mirror, status) {
+  if (status === 429 || status === 402 || status === 403 || status >= 500) {
+    state.cool.set(mirror, Date.now() + 60_000);
+  }
+}
+
+// Fetch one of several mirror URLs. A quota or transient error marks that
+// mirror as cooling for 60 s and the next mirror is used.
+async function fetchMirrors(urls, opts = {}) {
+  const list = uniq(urls);
+  const errors = [];
+  const cold = list.filter(isCooling);
+  const order = [...list.filter((u) => !isCooling(u)), ...cold];
+  for (const u of order) {
+    try {
+      const r = await fetch(u, opts);
+      if (r.ok) return { res: r, url: u };
+      const cur = isCooling(baseOf(u));
+      // only cool mirrors that have another one to fall back to
+      if (order.length > 1 || !cur) markCool(baseOf(u), r.status);
+      errors.push(`${u} -> HTTP ${r.status}`);
+    } catch (e) {
+      errors.push(`${u} -> ${e.message}`);
+    }
+  }
+  throw new Error(errors.join(' | ') || 'no mirror');
+}
+
+function ipfsUrlsFor(cid, extra = []) {
+  const urls = [];
+  for (const u of extra) if (u) urls.push(u);
+  if (cid) for (const gw of state.gateways) urls.push(gw + cid);
+  return urls;
+}
+
+async function sha256Hex(bytes) {
+  try {
+    if (!state.wasm) state.wasm = await Nora.loadWasm('./nora.wasm');
+    return await Nora.sha256Hex(bytes);
+  } catch (e) {
+    const d = await crypto.subtle.digest('SHA-256', bytes);
+    return bytesToHex(new Uint8Array(d));
+  }
+}
+function fmtBytes(n) {
+  if (n == null) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+function setStatus(text, cls = '') {
+  const el = document.getElementById('status');
+  el.textContent = text;
+  el.className = 'pill ' + cls;
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// ── published data table ────────────────────────────────────────────────
+async function loadPublished() {
+  const tbody = document.getElementById('pub-body');
+  try {
+    const r = await fetch('./data/published.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    state.published = await r.json();
+    setStatus(`ready · ${state.published.items.length} published nodes · ${state.relays.length} relay(s) · ${state.gateways.length} gateway(s)`, 'ok');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="6" class="err">cannot load data/published.json: ${esc(e.message)}</td></tr>`;
+    setStatus('static data missing', 'err');
+    return;
+  }
+  const rows = state.published.items.map((it, i) => {
+    const mirrors = [];
+    if (it.static) mirrors.push(`<a href="${esc(it.static)}">static</a>`);
+    if (it.cid) mirrors.push(`<a href="${PUBLIC_IPFS}${esc(it.cid)}" target="_blank" rel="noopener">ipfs-public</a>`);
+    if (it.cid) mirrors.push(`<a href="${PASTE_IPFS}${esc(it.cid)}" target="_blank" rel="noopener">pastebin ipfs</a>`);
+    if (it.nora_key) mirrors.push(`<a href="${NORA_RAW}${esc(it.nora_key)}" target="_blank" rel="noopener">nora</a>`);
+    if (it.chunk_list) mirrors.push(`<a href="${esc(it.chunk_list)}" target="_blank" rel="noopener">chunk list</a>`);
+    const big = (it.bytes || 0) > 32 * 1024 * 1024;
+    const fetchBtn = big ? '' : `<button class="ghost" data-fetch="${i}">Fetch</button>`;
+    return `<tr>
+      <td><strong>${esc(it.name)}</strong>${it.version ? ` <span class="muted">${esc(it.version)}</span>` : ''}${it.description ? `<br><span class="muted">${esc(it.description)}</span>` : ''}</td>
+      <td><span class="chip">${esc(it.group)}</span></td>
+      <td class="num">${fmtBytes(it.bytes)}</td>
+      <td class="mono">${esc((it.sha256 || '').slice(0, 16))}${it.sha256 ? '…' : ''}</td>
+      <td>${mirrors.join(' · ')}</td>
+      <td>${fetchBtn}</td>
+    </tr>`;
+  }).join('');
+  tbody.innerHTML = rows;
+  tbody.querySelectorAll('[data-fetch]').forEach((b) => b.addEventListener('click', () => fetchPublished(Number(b.dataset.fetch))));
+}
+
+async function fetchPublished(i) {
+  const it = state.published.items[i];
+  const box = document.getElementById('pub-result');
+  box.hidden = false;
+  box.textContent = `Fetching ${it.name}…`;
+  try {
+    const urls = [];
+    if (it.static) urls.push(it.static);
+    urls.push(...ipfsUrlsFor(it.cid, it.urls || []));
+    if (it.nora_key) urls.push(NORA_RAW + it.nora_key);
+    const { res, url } = await fetchMirrors(urls);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const digest = await sha256Hex(bytes);
+    const ok = !it.sha256 || digest === it.sha256;
+    const lines = [
+      `${ok ? 'OK' : 'SHA MISMATCH'}  ${it.name}`,
+      `bytes  ${bytes.length}${it.bytes ? ` (listed ${it.bytes})` : ''}`,
+      `sha256 ${digest}`,
+      `mirror ${url}`,
+    ];
+    if (bytes.length <= 65536) {
+      try {
+        const text = new TextDecoder().decode(bytes);
+        if (/^[\x09\x0a\x0d\x20-\x7e]*$/.test(text.slice(0, 4000))) {
+          lines.push('', '--- text preview ---', text.slice(0, 4000));
+        }
+      } catch {}
+    }
+    box.innerHTML = esc(lines.join('\n'));
+    box.classList.toggle('err', !ok);
+  } catch (e) {
+    box.textContent = 'fetch failed: ' + e.message;
+    box.classList.add('err');
+  }
+}
+
+// ── unlock room ─────────────────────────────────────────────────────────
+async function readRoom(room) {
+  const relays = uniq([...state.relays, ...(state.relays.length ? [] : [PUBLIC_RELAY])]);
+  const errors = [];
+  let first = null;
+  for (const relay of relays) {
+    if (relays.length > 1 && isCooling(relay)) continue;
+    const base = relay.replace(/\/+$/, '');
+    try {
+      const r = await fetch(`${base}/room/${encodeURIComponent(room)}?cursor=0`, { headers: { Accept: 'application/json' } });
+      if (!r.ok) {
+        markCool(relay, r.status);
+        errors.push(`${relay} -> HTTP ${r.status}`);
+        continue;
+      }
+      const doc = await r.json();
+      if (!doc || doc.ok === false) {
+        // e.g. "Exceeded allowed duration in Durable Objects free tier."
+        markCool(relay, 503);
+        errors.push(`${relay} -> ${(doc && doc.error) || 'relay error'}`);
+        continue;
+      }
+      const res = { relay: base, doc };
+      // A relay that knows the room has lines; an empty copy does not stop us
+      // from trying the remaining relays (a room may live on only one relay).
+      if (Array.isArray(doc.lines) && doc.lines.length > 0) return res;
+      if (!first) first = res;
+    } catch (e) {
+      errors.push(`${relay} -> ${e.message}`);
+    }
+  }
+  if (first) return first;
+  throw new Error(errors.join(' | ') || 'no relay');
+}
+
+async function unlockRoom() {
+  const log = document.getElementById('unlock-log');
+  const status = document.getElementById('unlock-status');
+  log.hidden = false;
+  state.room = document.getElementById('cfg-room').value.trim() || state.room;
+  state.key = document.getElementById('cfg-key').value.trim().toLowerCase() || state.key;
+  const room = roomName();
+  if (!room) {
+    log.textContent = 'No room and no valid key. Give a 64-hex key, an invite, or a room name.';
+    log.classList.add('err');
+    return;
+  }
+  log.textContent = `room ${room}\nreading ${state.relays.length} relay(s)…`;
+  status.textContent = 'reading…';
+  try {
+    const { relay, doc } = await readRoom(room);
+    const lines = Array.isArray(doc.lines) ? doc.lines : [];
+    const messages = parseRoomLines(lines, room);
+    log.textContent = `room ${room}\nrelay ${relay}\nlines ${lines.length}, valid ${messages.length}\n` +
+      (messages.length ? '' : 'No valid witnessed lines in this room on this relay.');
+    log.classList.remove('err');
+    status.textContent = `unlocked: ${messages.length} message(s)`;
+    renderMessages(messages);
+  } catch (e) {
+    log.textContent = `room ${room}\nall relays failed: ${e.message}`;
+    log.classList.add('err');
+    status.textContent = 'relay read failed';
+  }
+}
+
+function renderMessages(messages) {
+  const box = document.getElementById('room-msgs');
+  const recBox = document.getElementById('room-records');
+  if (!messages.length) { box.innerHTML = ''; recBox.innerHTML = ''; return; }
+  box.innerHTML = '<h2>Messages</h2>' + messages.slice(-200).map((m) =>
+    `<div class="msg"><span class="who">${esc(m.sender)} #${esc(m.seq)}</span><span>${esc(m.text.slice(0, 500))}</span></div>`).join('');
+  const records = latestByName(kzpubRecords(messages));
+  if (!records.size) { recBox.innerHTML = ''; return; }
+  const rows = [...records.values()].map((rec, i) => `<tr>
+    <td class="mono">${esc(fileName(rec))}</td>
+    <td class="mono">${esc(String(rec.cid).slice(0, 20))}…</td>
+    <td class="num">${rec.bytes ? fmtBytes(rec.bytes) : ''}</td>
+    <td><button class="ghost" data-rec="${i}">Decrypt</button></td></tr>`).join('');
+  recBox.innerHTML = `<h2>Encrypted files in this room</h2>
+    <table><thead><tr><th>name</th><th>cid</th><th class="num">bytes</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <div id="rec-result" class="log" hidden></div>`;
+  const arr = [...records.values()];
+  recBox.querySelectorAll('[data-rec]').forEach((b) => b.addEventListener('click', () => decryptRecord(arr[Number(b.dataset.rec)])));
+}
+
+async function decryptRecord(rec) {
+  const box = document.getElementById('rec-result');
+  box.hidden = false;
+  box.classList.remove('err');
+  box.textContent = `Decrypting ${fileName(rec)}…`;
+  try {
+    const urls = ipfsUrlsFor(rec.cid, rec.url ? [rec.url] : []);
+    const out = await decodeRecord(rec, async (url) => {
+      const list = uniq([url, ...urls]);
+      const { res } = await fetchMirrors(list);
+      return res;
+    });
+    const lines = [
+      `OK  ${fileName(rec)}`,
+      `bytes  ${out.bytes.length}`,
+      `sha256 ${out.sha256}`,
+      `cipher sha256 ${out.cipherSha}`,
+      `mirror ${out.url}`,
+    ];
+    let blobUrl = '';
+    try {
+      const text = new TextDecoder().decode(out.bytes);
+      if (/^[\x09\x0a\x0d\x20-\x7e]*$/.test(text.slice(0, 4000))) lines.push('', '--- text preview ---', text.slice(0, 4000));
+      blobUrl = URL.createObjectURL(new Blob([out.bytes]));
+    } catch {}
+    box.innerHTML = esc(lines.join('\n')) + (blobUrl ? `\n\n<a href="${blobUrl}" download="${esc(fileName(rec))}">Download ${esc(fileName(rec))}</a>` : '');
+  } catch (e) {
+    box.textContent = `decrypt failed for ${fileName(rec)}: ${e.message}`;
+    box.classList.add('err');
+  }
+}
+
+// ── manual data via URL / CID / text ───────────────────────────────────
+function renderHistory() {
+  const box = document.getElementById('manual-history');
+  if (!state.manual.length) { box.innerHTML = '<span class="muted">no URL history yet</span>'; return; }
+  box.innerHTML = state.manual.map((u, i) => `<button class="ghost" data-hist="${i}">${esc(u.length > 60 ? u.slice(0, 57) + '…' : u)}</button>`).join('');
+  box.querySelectorAll('[data-hist]').forEach((b) => b.addEventListener('click', () => {
+    document.getElementById('manual-input').value = state.manual[Number(b.dataset.hist)];
+    manualLoad();
+  }));
+}
+function showManual(text, cls = '') {
+  const box = document.getElementById('manual-result');
+  box.hidden = false;
+  box.textContent = text;
+  box.classList.remove('err', 'ok');
+  if (cls) box.classList.add(cls);
+}
+async function manualLoad() {
+  const input = document.getElementById('manual-input').value.trim();
+  const status = document.getElementById('manual-status');
+  if (!input) return;
+  status.textContent = 'loading…';
+  showManual('loading ' + input + '…');
+  try {
+    let { res, url } = { res: null, url: '' };
+    if (/^https?:\/\//.test(input)) {
+      try {
+        const r = await fetch(input);
+        if (r.ok) { res = r; url = input; }
+      } catch {}
+      if (!res) {
+        const gwUrls = state.gateways.map((g) => g + input.replace(/^\/+/, ''));
+        ({ res, url } = await fetchMirrors(gwUrls));
+      }
+    } else if (/^(baf|Qm)[A-Za-z0-9]+$/.test(input)) {
+      const gwUrls = ipfsUrlsFor(input, [`${NORA_RAW}${input}`]);
+      ({ res, url } = await fetchMirrors(gwUrls));
+    } else {
+      throw new Error('not a URL or CID; use the text box for raw data');
+    }
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const digest = await sha256Hex(bytes);
+    let preview = '';
+    if (bytes.length <= 131072) {
+      try {
+        const text = new TextDecoder().decode(bytes);
+        if (/^[\x09\x0a\x0d\x20-\x7e]*$/.test(text.slice(0, 4000))) preview = '\n\n--- preview ---\n' + text.slice(0, 4000);
+      } catch {}
+    }
+    showManual(`url    ${url}\nbytes  ${bytes.length}\nsha256 ${digest}${preview}`, 'ok');
+    state.manual = uniq([input, ...state.manual]).slice(0, 20);
+    writeLS(LS.manual, state.manual);
+    renderHistory();
+    status.textContent = 'loaded';
+  } catch (e) {
+    showManual('load failed: ' + e.message, 'err');
+    status.textContent = 'failed';
+  }
+}
+async function manualTextLoad() {
+  const text = document.getElementById('manual-text').value;
+  const status = document.getElementById('manual-status');
+  if (!text) return;
+  const bytes = new TextEncoder().encode(text);
+  const digest = await sha256Hex(bytes);
+  showManual(`raw text\nbytes  ${bytes.length}\nsha256 ${digest}`, 'ok');
+  status.textContent = 'hashed pasted text';
+}
+
+async function handleUrlParams() {
+  if (state.room || state.key) {
+    await unlockRoom();
+  }
+  if (state.pendingCid) {
+    document.getElementById('manual-input').value = state.pendingCid;
+    await manualLoad();
+  } else if (state.pendingUrl) {
+    document.getElementById('manual-input').value = state.pendingUrl;
+    await manualLoad();
+  } else if (state.pendingData) {
+    let text = state.pendingData;
+    try { text = decodeURIComponent(text); } catch {}
+    document.getElementById('manual-text').value = text;
+    await manualTextLoad();
+  }
+}
+
+// ── wire up ─────────────────────────────────────────────────────────────
+loadConfig();
+renderConfig();
+renderHistory();
+document.getElementById('cfg-save').addEventListener('click', saveConfig);
+document.getElementById('cfg-reset').addEventListener('click', () => {
+  for (const k of Object.values(LS)) { try { localStorage.removeItem(k); } catch {} }
+  document.getElementById('cfg-status').textContent = 'cleared stored config';
+});
+document.getElementById('unlock-btn').addEventListener('click', unlockRoom);
+document.getElementById('unlock-invite').addEventListener('click', () => {
+  const inv = parseInvite(location.hash || location.search);
+  if (!inv) {
+    document.getElementById('unlock-status').textContent = 'no invite code in the URL';
+    return;
+  }
+  applyInvite(inv);
+  renderConfig();
+  document.getElementById('cfg-status').textContent = 'invite read from URL (key is in memory and local storage only after Save)';
+  unlockRoom();
+});
+document.getElementById('manual-load').addEventListener('click', manualLoad);
+document.getElementById('manual-text-load').addEventListener('click', manualTextLoad);
+document.getElementById('manual-clear').addEventListener('click', () => {
+  state.manual = [];
+  writeLS(LS.manual, []);
+  renderHistory();
+});
+window.addEventListener('hashchange', () => {
+  const inv = parseInvite(location.hash);
+  if (inv) { applyInvite(inv); renderConfig(); unlockRoom(); }
+});
+loadPublished().then(handleUrlParams);
+</script>
+</body>
+</html>

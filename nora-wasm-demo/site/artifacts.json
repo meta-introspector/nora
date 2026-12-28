@@ -1,0 +1,83 @@
+{
+  "name": "nora-wasm-demo",
+  "version": "0.1.0",
+  "repo": "https://github.com/meta-introspector/zos-cli",
+  "built_with": "nix build .#nora-wasm-demo",
+  "published": "2026-12-28T20:11:39Z",
+  "site": "https://kant-zk-relay-wasm.jmikedupont2.workers.dev/microsite/nora-wasm-demo/",
+  "files": [
+    {
+      "name": "nora.wasm",
+      "role": "wasm",
+      "bytes": 52660,
+      "sha256": "ada542300b5e483090cf5330da2663268d351880da2798c2fcbaa44d386f9b19",
+      "cid": "bafkreifnuvbdac26jayjbt2tgdncmyzgru2rrag2e6mmf7f2urgtq343de",
+      "ipfs": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreifnuvbdac26jayjbt2tgdncmyzgru2rrag2e6mmf7f2urgtq343de",
+      "nora": "https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/nora.wasm",
+      "nora_local": "http://127.0.0.1:4000/raw/nora-wasm/0.1.0/nora.wasm"
+    },
+    {
+      "name": "nora-wasm.js",
+      "role": "javascript",
+      "bytes": 3133,
+      "sha256": "14f694f1baadc557989efc8ad7151f9bbc79a808bf970964fca11cc5e0213df6",
+      "cid": "bafkreiau62kpdovnyvlzrhx4rllrkh43xr42qcf7s4ewj7fbdtc6aij56y",
+      "ipfs": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreiau62kpdovnyvlzrhx4rllrkh43xr42qcf7s4ewj7fbdtc6aij56y",
+      "nora": "https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/nora-wasm.js",
+      "nora_local": "http://127.0.0.1:4000/raw/nora-wasm/0.1.0/nora-wasm.js"
+    },
+    {
+      "name": "nora-room.js",
+      "role": "javascript",
+      "bytes": 16752,
+      "sha256": "6a01396a66584a6e8b571c0cb2391cd9d27f3551052b5dde3809311a04301942",
+      "cid": "bafkreidkae4wuzsyjjxiwvy4bszdshgz2j7tkuiffno54oajgenaimazii",
+      "ipfs": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreidkae4wuzsyjjxiwvy4bszdshgz2j7tkuiffno54oajgenaimazii",
+      "nora": "https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/nora-room.js",
+      "nora_local": "http://127.0.0.1:4000/raw/nora-wasm/0.1.0/nora-room.js"
+    },
+    {
+      "name": "demo.html",
+      "role": "demo",
+      "bytes": 8814,
+      "sha256": "b7898c641fd056a2441884e6439d8ed68b5e01346f019be70f5b468ac9141391",
+      "cid": "bafkreifxrgggih6qk2reigee4zbz3dwwrnpacndpagn6od23i2fmsfatse",
+      "ipfs": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreifxrgggih6qk2reigee4zbz3dwwrnpacndpagn6od23i2fmsfatse",
+      "nora": "https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/demo.html",
+      "nora_local": "http://127.0.0.1:4000/raw/nora-wasm/0.1.0/demo.html"
+    },
+    {
+      "name": "gui.html",
+      "role": "gui",
+      "bytes": 28416,
+      "sha256": "a4bbf852a147f1e2ee1b2725e5b34652cb2480b38536cfeb80a6a6716ecab509",
+      "cid": "bafkreifexp4ffikh6hro4gzhexs3grsszmsibm4fg3h6xafguzyw5svvbe",
+      "ipfs": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreifexp4ffikh6hro4gzhexs3grsszmsibm4fg3h6xafguzyw5svvbe",
+      "nora": "https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/gui.html",
+      "nora_local": "http://127.0.0.1:4000/raw/nora-wasm/0.1.0/gui.html"
+    },
+    {
+      "name": "index.html",
+      "role": "index",
+      "bytes": 31155,
+      "sha256": "2b2e1dfce28f9242b0907c7738bd1269e8703b009fa2c3a83869b57ffdac74b3",
+      "cid": "bafkreiblfyo7zyupsjblbed4o44l2etj5bydwae7ulb2qodjwv773lduwm",
+      "ipfs": "https://ipfs-public.jmikedupont2.workers.dev/ipfs/bafkreiblfyo7zyupsjblbed4o44l2etj5bydwae7ulb2qodjwv773lduwm",
+      "nora": "https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/index.html",
+      "nora_local": "http://127.0.0.1:4000/raw/nora-wasm/0.1.0/index.html"
+    }
+  ],
+  "published_data": {
+    "file": "data/published.json",
+    "count": 28,
+    "counts": {
+      "site": 5,
+      "cargo": 3,
+      "zos-cli": 2,
+      "chroot-software": 14,
+      "iso": 3,
+      "packages": 1
+    },
+    "public_ipfs_count": 2415
+  }
+}

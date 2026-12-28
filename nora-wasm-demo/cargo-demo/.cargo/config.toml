@@ -1,0 +1,7 @@
+# Point crates.io lookups at the static NORA site.
+# The site serves a Cargo sparse registry (index + .crate downloads) as static files.
+[source.crates-io]
+replace-with = "nora-site"
+
+[source.nora-site]
+registry = "sparse+https://kant-zk-relay-wasm.jmikedupont2.workers.dev/microsite/nora-wasm-demo/cargo/index/"

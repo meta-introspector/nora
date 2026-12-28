@@ -1,0 +1,10 @@
+{
+ "ok": true,
+ "name": "nora-wasm-demo",
+ "cargo_index": "https://kant-zk-relay-wasm.jmikedupont2.workers.dev/microsite/nora-wasm-demo/cargo/index/",
+ "crates": [
+  "nora-wasm@0.1.0",
+  "dasl-nora-smoke-test-20261021@0.1.0",
+  "test-nora-prod@0.1.0"
+ ]
+}

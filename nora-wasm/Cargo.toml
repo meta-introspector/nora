@@ -1,0 +1,11 @@
+[package]
+name = "nora-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "NORA pure SHA-256 and pin-log functions for wasm32 and Rust"
+license = "MIT"
+repository = "https://github.com/meta-introspector/nora"
+readme = "README.md"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
