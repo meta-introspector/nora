@@ -45,3 +45,20 @@ Crates hosted: `nora-wasm` 0.1.0, `dasl-nora-smoke-test-20261021` 0.1.0,
     python3 tools/publish-nora-site.py       # deploy microsite + verify sha256
     python3 tools/publish-ipfs-public-files.py --root <site> --coll nora-wasm \
         --nora-prefix nora-wasm/0.1.0 <files...>
+
+## Published copies
+
+- Cloudflare Worker (static assets from `site/`, config in `cf/wrangler.toml`):
+  https://nora-wasm-demo.jmikedupont2.workers.dev/
+- Cloudflare microsite:
+  https://kant-zk-relay-wasm.jmikedupont2.workers.dev/microsite/nora-wasm-demo/
+- archive.org item `nora-wasm-demo` (site tarball, source tarball, crate):
+  https://archive.org/details/nora-wasm-demo
+- Public IPFS (`ipfs-public` Worker) and nora raw
+  (`https://solana.solfunmeme.com/nora/raw/nora-wasm/0.1.0/`).
+
+Deploy the Worker:
+
+    cd cf && wrangler deploy
+  (needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; the sops registry
+  `cloudflare.api_token` / `cloudflare.account_id` works).

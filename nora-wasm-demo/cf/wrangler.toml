@@ -1,0 +1,8 @@
+name = "nora-wasm-demo"
+account_id = "0ceffbadd0a04623896f5317a1e40d94"
+compatibility_date = "2026-12-28"
+workers_dev = true
+
+# Static assets only: the same `site/` tree that the microsite path serves.
+[assets]
+directory = "../site"
