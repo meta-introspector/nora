@@ -217,7 +217,7 @@ pub fn cmd_publish_ipfs(args: &[String]) -> Result<(), String> {
                 _ => return Err(format!("nora readback mismatch for {key}")),
             }
             entry.insert("nora_key".to_string(), json!(key));
-            entry.insert("nora".to_string(), json!(format!("{}{key}", nora_base.trim_end_matches('/'))));
+            entry.insert("nora".to_string(), json!(format!("{}/raw/{key}", nora_base.trim_end_matches('/'))));
             entry.insert("nora_local".to_string(), json!(format!("{NORA_RAW_BASE}{key}")));
         }
         out.insert(rel.clone(), Value::Object(entry));

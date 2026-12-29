@@ -13,16 +13,16 @@ It is also mirrored on public IPFS (`ipfs-public` Worker) and nora raw
   zero deps; builds `nora.wasm` as `cdylib` and as `rlib` for Rust). Published in
   the NORA registry at
   `https://solana.solfunmeme.com/nora/cargo/index/no/ra/nora-wasm`.
-- `site/` — the static site files: GUI (`index.html`), `about.html`, `gui.html`,
-  `demo.html`, `nora.wasm`, `nora-wasm.js`, `nora-room.js`, `artifacts.json`,
-  `manifest.json`, `data/published.json`, and a Cargo sparse registry:
+- `site/` — the static site files: plain HTML pages (`index.html`, `about.html`,
+  `gui.html`, `demo.html`, no JavaScript), `nora.wasm` (the wasm module that
+  carries the page HTML via `html_ptr`/`html_len` and `meta_ptr`/`meta_len`),
+  `artifacts.json`, `manifest.json`, `data/published.json`, and a Cargo sparse
+  registry:
   - `cargo/index/config.json`
   - `cargo/index/<prefix>/<crate>` (sparse index entries)
   - `cargo/api/v1/crates/<name>/<ver>/download` (`.crate` files)
   - `health`
-- `tools/` — `build-nora-site.py` (writes the site data, GUI page, cargo index),
-  `publish-nora-site.py` (microsite deploy + sha256 verify),
-  `publish-ipfs-public-files.py`, `publish-nora-raw-chunks.py`.
+- `tools-rs/` — the Rust CLI `nora-site-tools` (see below).
 - `cargo-demo/` — a Cargo project that builds with the site as its registry.
 
 ## Cargo registry on the site
@@ -41,10 +41,14 @@ Crates hosted: `nora-wasm` 0.1.0, `dasl-nora-smoke-test-20261021` 0.1.0,
 
 ## Rebuild and publish
 
-    python3 tools/build-nora-site.py         # site dir defaults to ~/projects/nora-wasm-microsite
-    python3 tools/publish-nora-site.py       # deploy microsite + verify sha256
-    python3 tools/publish-ipfs-public-files.py --root <site> --coll nora-wasm \
+    cargo build --release --manifest-path tools-rs/Cargo.toml
+
+    tools-rs/target/release/nora-site-tools build-site --site-dir site  # write site data, index, about, cargo index
+    tools-rs/target/release/nora-site-tools deploy --site site --name nora-wasm-demo
+    tools-rs/target/release/nora-site-tools publish-site --site-dir site  # microsite deploy + verify sha256
+    tools-rs/target/release/nora-site-tools publish-ipfs --root site --coll nora-wasm \
         --nora-prefix nora-wasm/0.1.0 <files...>
+    tools-rs/target/release/nora-site-tools publish-nora-raw <file> --prefix <prefix>
 
 ## Published copies
 
@@ -84,6 +88,18 @@ Cargo packages and a site mesh on Cloudflare Workers.
 - `nora-site-tools mesh --sites URL... --out DIR [--title TITLE]` — read
   `artifacts.json` from several sites, dedupe by sha256, write `mesh.json` +
   `index.html`.
+- `nora-site-tools build-site [--site-dir DIR]` — write `data/published.json`,
+  `artifacts.json`, `manifest.json`, `about.html`, `index.html`, the cargo
+  index and `health`.
+- `nora-site-tools publish-site [--site-dir DIR] [--slug SLUG] [--timeout S]`
+  — rsync the site to the microsite root, queue the publish job, wait, verify
+  every file sha256.
+- `nora-site-tools publish-ipfs --root DIR [--coll NAME] [--nora-prefix P]`
+  `[--dry] [--no-deploy] [--skip-verify] FILE...` — add files as raw CIDv1
+  blocks to the public IPFS Worker, deploy once, verify each CID.
+- `nora-site-tools publish-nora-raw FILE --prefix PREFIX [--chunk-mi 64]`
+  `[--base URL] [--public-base URL] [--dry]` — split a file into nora raw
+  chunks plus a chunk list JSON.
 
 `flake.nix` builds the CLI with Nix: `nix build` (from this directory) gives
 `./result/bin/nora-site-tools`; `nix run .# -- mesh ...` runs it directly.

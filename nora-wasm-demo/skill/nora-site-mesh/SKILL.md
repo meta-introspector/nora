@@ -17,13 +17,21 @@ Tools live in the repo: `nora-wasm-demo/tools-rs/`
 Repo: `https://github.com/meta-introspector/nora`, branch `nora-wasm-demo`.
 Everything here is Rust (one CLI) and Nix (a flake). No Python, no JS.
 
-The CLI `nora-site-tools` has three subcommands:
+The CLI `nora-site-tools` has these subcommands:
 
 | subcommand | job |
 | --- | --- |
 | `deploy --site DIR --name WORKER [--no-verify]` | deploy a static site directory to its own Cloudflare Worker and check every file's sha256 |
 | `publish-crate --site DIR --crate PATH.crate [--base-url URL]` | add a `.crate` file to a site's Cargo sparse registry (`cargo/index/...`, `cargo/api/v1/crates/...`) |
 | `mesh --sites URL [URL ...] --out DIR [--title TITLE]` | read `artifacts.json` from several sites, dedupe by sha256, write `mesh.json` + `index.html` |
+| `build-site [--site-dir DIR]` | write `data/published.json`, `artifacts.json`, `manifest.json`, `about.html`, `index.html`, cargo index and `health` |
+| `publish-site [--site-dir DIR] [--slug SLUG] [--timeout S]` | rsync the site to `/var/lib/kant-microsite/<slug>`, queue the publish job, wait, verify every file sha256 on the microsite URL |
+| `publish-ipfs --root DIR [--coll NAME] [--nora-prefix P] [--dry] [--no-deploy] [--skip-verify] FILE...` | add files as raw CIDv1 blocks to the public IPFS Worker, update `manifest.json` + `public.tsv`, deploy once, verify each CID (HEAD `x-ipfs-sha256`), optional PUT to nora raw |
+| `publish-nora-raw FILE --prefix PREFIX [--chunk-mi 64] [--base URL] [--public-base URL] [--dry]` | split a large file into nora raw chunks plus a chunk list JSON, with readback verify |
+
+Site pages carry no JavaScript. `nora.wasm` exports the page HTML directly
+(`html_ptr`/`html_len`, `meta_ptr`/`meta_len`, `post_ptr`/`post_len`) for a
+wasm loader, like the `post.wasm` data accessor ABI.
 
 Live examples:
 
@@ -52,7 +60,8 @@ The CLI shells out to `wrangler` (deploy), `sops` (credentials), `curl`
 
 ## Credentials
 
-`deploy` reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the
+`deploy`, `publish-site` and `publish-ipfs` shell out to `wrangler`/`sudo`/`rsync`.
+`deploy` and `publish-ipfs` read `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the
 environment. If they are not set, it reads
 `["cloudflare"]["api_token"]` and `["cloudflare"]["account_id"]` from the sops
 registry (`KANT_SOPS_REGISTRY`, default
