@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NORA WAM — page carried by nora.wasm</title>
+    <style>
+        :root { color-scheme: dark; }
+        body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; background:#0c1014; color:#dbe2ea; }
+        h1 { border-bottom: 2px solid #00d4aa; padding-bottom: 0.5rem; }
+        h2 { font-size: 1.1rem; margin-top: 2rem; color:#9fb0c2; text-transform:uppercase; letter-spacing:.04em; }
+        a { color: #7fb6ff; } .muted { color:#8b98a8; }
+        code { font-family: ui-monospace, monospace; background: #14202c; padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.86em; }
+    </style>
+</head>
+<body>
+    <h1>NORA WAM</h1>
+    <p>This page is carried by <code>nora.wasm</code>. The wasm module exports
+    <code>html_ptr</code>/<code>html_len</code> (this page), <code>meta_ptr</code>/<code>meta_len</code> (module info),
+    and the pure NORA functions <code>sha256_hex</code>, <code>sha256_bytes</code>, <code>verify</code> and
+    <code>nora_pin_parse</code>. There is no JavaScript in the page or on the site.</p>
+
+    <h2>Operations</h2>
+    <ul>
+        <li><code>sha256Hex(data)</code> — SHA-256 hex digest</li>
+        <li><code>sha256Bytes(data)</code> — 32-byte raw digest</li>
+        <li><code>verify(data, expectedHex)</code> — integrity verification</li>
+        <li><code>pinParse(text)</code> — NDJSON pin-log parsing</li>
+    </ul>
+
+    <h2>Site</h2>
+    <p><a href="https://kant-zk-relay-wasm.jmikedupont2.workers.dev/microsite/nora-wasm-demo/">nora-wasm-demo microsite</a> ·
+    <a href="https://nora-wasm-demo.jmikedupont2.workers.dev/">Cloudflare Worker</a></p>
+    <p class="muted">Load this wasm with the wasm loader; the loader reads <code>html</code>, <code>meta</code>
+    and <code>post</code> data accessors and shows the HTML in a sandboxed frame.</p>
+</body>
+</html>

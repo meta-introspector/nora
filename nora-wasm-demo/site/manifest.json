@@ -1,70 +1,58 @@
 {
-  "slug": "nora-wasm-demo",
-  "title": "nora-wasm-demo",
-  "generated": "2026-12-28T20:11:39Z",
-  "sourcePaste": "",
-  "contentCid": "",
-  "room": "",
-  "roomPost": "",
-  "relay": "https://ipfs-public.jmikedupont2.workers.dev/relay",
-  "relays": [
-    "https://ipfs-public.jmikedupont2.workers.dev/relay"
+  "about": "about.html",
+  "artifacts": [
+    {
+      "bytes": 55404,
+      "cid": "bafkreibbdvl5nta6vfyga7xn53jd7rdolagi4cupduetduhvosqtgqpx4i",
+      "name": "nora.wasm",
+      "path": "nora.wasm"
+    },
+    {
+      "bytes": 2584,
+      "cid": "bafkreifeh52a545f4n2aae2kd5fjdkglb3lolfjyau6mfzp44hdcigjewm",
+      "name": "gui.html",
+      "path": "gui.html"
+    },
+    {
+      "bytes": 2010,
+      "cid": "bafkreihgj4rzbiktil4ofqyztvmixlk7eptdvcrochdl62g2xoiozg55ey",
+      "name": "demo.html",
+      "path": "demo.html"
+    },
+    {
+      "bytes": 4433,
+      "cid": "bafkreib7xde6wx77rpezvq2iwslchlqqzq62wroar3ncef6qirxqlm3k5u",
+      "name": "index.html",
+      "path": "index.html"
+    },
+    {
+      "bytes": 11873,
+      "name": "data/published.json",
+      "path": "data/published.json"
+    },
+    {
+      "bytes": 2661,
+      "name": "artifacts.json",
+      "path": "artifacts.json"
+    }
   ],
+  "contentCid": "",
   "gateways": [
     "https://ipfs-public.jmikedupont2.workers.dev/ipfs/",
     "https://solana.solfunmeme.com/pastebin/ipfs/"
   ],
+  "generated": "2026-12-29T17:58:09Z",
+  "gui": "gui.html",
   "nora_raw_base": "https://solana.solfunmeme.com/nora/raw/",
   "published": "data/published.json",
-  "gui": "gui.html",
-  "about": "about.html",
-  "summary": "NORA registry pure functions compiled to wasm32-unknown-unknown, a static GUI that reads published data over IPFS and nora raw and unlocks rooms over the relay, and the published data index.",
-  "artifacts": [
-    {
-      "name": "nora.wasm",
-      "bytes": 52660,
-      "path": "nora.wasm",
-      "cid": "bafkreifnuvbdac26jayjbt2tgdncmyzgru2rrag2e6mmf7f2urgtq343de"
-    },
-    {
-      "name": "nora-wasm.js",
-      "bytes": 3133,
-      "path": "nora-wasm.js",
-      "cid": "bafkreiau62kpdovnyvlzrhx4rllrkh43xr42qcf7s4ewj7fbdtc6aij56y"
-    },
-    {
-      "name": "nora-room.js",
-      "bytes": 16752,
-      "path": "nora-room.js",
-      "cid": "bafkreidkae4wuzsyjjxiwvy4bszdshgz2j7tkuiffno54oajgenaimazii"
-    },
-    {
-      "name": "demo.html",
-      "bytes": 8814,
-      "path": "demo.html",
-      "cid": "bafkreifxrgggih6qk2reigee4zbz3dwwrnpacndpagn6od23i2fmsfatse"
-    },
-    {
-      "name": "gui.html",
-      "bytes": 28416,
-      "path": "gui.html",
-      "cid": "bafkreifexp4ffikh6hro4gzhexs3grsszmsibm4fg3h6xafguzyw5svvbe"
-    },
-    {
-      "name": "index.html",
-      "bytes": 31155,
-      "path": "index.html",
-      "cid": "bafkreiblfyo7zyupsjblbed4o44l2etj5bydwae7ulb2qodjwv773lduwm"
-    },
-    {
-      "name": "data/published.json",
-      "bytes": 11877,
-      "path": "data/published.json"
-    },
-    {
-      "name": "artifacts.json",
-      "bytes": 3746,
-      "path": "artifacts.json"
-    }
-  ]
+  "relay": "https://ipfs-public.jmikedupont2.workers.dev/relay",
+  "relays": [
+    "https://ipfs-public.jmikedupont2.workers.dev/relay"
+  ],
+  "room": "",
+  "roomPost": "",
+  "slug": "nora-wasm-demo",
+  "sourcePaste": "",
+  "summary": "NORA registry pure functions compiled to wasm32-unknown-unknown and the published data index.",
+  "title": "nora-wasm-demo"
 }

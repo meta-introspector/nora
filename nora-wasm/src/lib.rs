@@ -422,3 +422,40 @@ mod tests {
         assert!(reparsed.is_empty(), "tombstone must not produce a pin");
     }
 }
+
+// ── page carried by the wasm (data accessor ABI, like post.wasm) ─────────────
+// The loader reads html_len/html_ptr, meta_len/meta_ptr, post_len/post_ptr from
+// exported memory and shows the HTML in a sandboxed frame. No page JS is needed.
+const PAGE_HTML: &str = include_str!("../page.html");
+const PAGE_META: &str = r#"{"name":"nora-wasm","version":"0.1.0","kind":"page","has_js":false,"ops":["sha256_hex","sha256_bytes","verify","nora_pin_parse"]}"#;
+const PAGE_POST: &str = "";
+
+#[no_mangle]
+pub extern "C" fn html_ptr() -> *const u8 {
+    PAGE_HTML.as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn html_len() -> usize {
+    PAGE_HTML.len()
+}
+
+#[no_mangle]
+pub extern "C" fn meta_ptr() -> *const u8 {
+    PAGE_META.as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn meta_len() -> usize {
+    PAGE_META.len()
+}
+
+#[no_mangle]
+pub extern "C" fn post_ptr() -> *const u8 {
+    PAGE_POST.as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn post_len() -> usize {
+    PAGE_POST.len()
+}

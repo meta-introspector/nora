@@ -6,6 +6,11 @@
 //!   publish-crate --site DIR --crate FILE [--base-url URL]
 //!   mesh --sites URL [URL ...] --out DIR [--title TITLE]
 
+mod build_site;
+mod ipfs;
+mod publish_site;
+mod raw;
+
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -34,6 +39,23 @@ fn usage() -> String {
       read artifacts.json from each site, dedupe by sha256, write
       mesh.json + index.html + _headers
 
+  build-site [--site-dir DIR]
+      rebuild the NORA site data: data/published.json, artifacts.json,
+      manifest.json, about.html, index.html, cargo registry, health
+
+  publish-site [--site-dir DIR] [--slug SLUG] [--timeout 300]
+      rsync the site to the microsite root, queue the publish job, wait for
+      it, then check every file sha256 on the microsite URL
+
+  publish-ipfs --root DIR [--coll NAME] [--nora-prefix PREFIX] [--dry]
+               [--no-deploy] [--skip-verify] FILE...
+      add files to the public Cloudflare IPFS Worker as raw CIDv1 blocks,
+      deploy once, verify each CID, optionally PUT to nora raw
+
+  publish-nora-raw FILE --prefix PREFIX [--chunk-mi 64] [--base URL]
+                       [--public-base URL] [--dry]
+      split a large file into nora raw chunks plus a chunk list JSON
+
 Cloudflare credentials come from CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID
 or, if unset, from the sops registry
 (KANT_SOPS_REGISTRY, default /mnt/data1/kant/pastebin/.sops/registry.sops.yaml;
@@ -51,6 +73,120 @@ fn sha256_hex(data: &[u8]) -> String {
     let mut h = Sha256::new();
     h.update(data);
     hex::encode(h.finalize())
+}
+
+fn base32_nopad(data: &[u8]) -> String {
+    const A: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz234567";
+    let mut out = String::new();
+    let mut buffer: u32 = 0;
+    let mut bits: u32 = 0;
+    for byte in data {
+        buffer = (buffer << 8) | *byte as u32;
+        bits += 8;
+        while bits >= 5 {
+            bits -= 5;
+            out.push(A[((buffer >> bits) & 31) as usize] as char);
+        }
+    }
+    if bits > 0 {
+        out.push(A[((buffer << (5 - bits)) & 31) as usize] as char);
+    }
+    out
+}
+
+/// Raw CIDv1 (0x55) sha2-256, base32 lowercase, like publish-ipfs-public-files.
+fn raw_cid(data: &[u8]) -> String {
+    let mut h = Sha256::new();
+    h.update(data);
+    let digest = h.finalize();
+    let mut block = vec![0x01u8, 0x55, 0x12, 0x20];
+    block.extend_from_slice(&digest);
+    format!("b{}", base32_nopad(&block))
+}
+
+fn write_atomic(path: &Path, data: &[u8]) -> Result<(), String> {
+    let parent = path.parent().unwrap_or(Path::new("."));
+    if !parent.as_os_str().is_empty() {
+        fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    }
+    let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let tmp = parent.join(format!("{name}.tmp-{}", std::process::id()));
+    fs::write(&tmp, data).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    fs::rename(&tmp, path).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+fn mime_for(rel: &str) -> &'static str {
+    let low = rel.to_lowercase();
+    if low.ends_with(".html") || low.ends_with(".htm") {
+        return "text/html; charset=utf-8";
+    }
+    if low.ends_with(".js") || low.ends_with(".mjs") {
+        return "text/javascript; charset=utf-8";
+    }
+    if low.ends_with(".json") {
+        return "application/json";
+    }
+    if low.ends_with(".wasm") {
+        return "application/wasm";
+    }
+    if low.ends_with(".css") || low.ends_with(".txt") || low.ends_with(".md") || low.ends_with(".py") || low.ends_with(".sh") {
+        return "text/plain; charset=utf-8";
+    }
+    "application/octet-stream"
+}
+
+/// curl with a method and optional request body; returns (HTTP status, body).
+fn curl_method(method: &str, url: &str, body: Option<&[u8]>, ua: &str, timeout: u64) -> (u16, Vec<u8>) {
+    use std::io::Write;
+    use std::process::Stdio;
+    let mut cmd = Command::new("curl");
+    cmd.args(["-sS", "-X", method, "--max-time", &timeout.to_string(), "-A", ua, "-w", "\n%{http_code}"]);
+    if body.is_some() {
+        cmd.args(["--data-binary", "@-"]);
+    }
+    cmd.arg(url);
+    let mut child = match cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn() {
+        Ok(c) => c,
+        Err(_) => return (0, Vec::new()),
+    };
+    if let Some(data) = body {
+        if let Some(mut stdin) = child.stdin.take() {
+            let _ = stdin.write_all(data);
+        }
+    }
+    let out = match child.wait_with_output() {
+        Ok(o) => o,
+        Err(_) => return (0, Vec::new()),
+    };
+    let stdout = out.stdout;
+    if let Some(pos) = stdout.iter().rposition(|&b| b == b'\n') {
+        let code = String::from_utf8_lossy(&stdout[pos + 1..]).trim().parse::<u16>().unwrap_or(0);
+        (code, stdout[..pos].to_vec())
+    } else {
+        (0, stdout)
+    }
+}
+
+/// HEAD request; returns (status, headers with lowercase names).
+fn curl_head(url: &str, ua: &str) -> (u16, BTreeMap<String, String>) {
+    let out = Command::new("curl")
+        .args(["-sS", "-I", "--max-time", "60", "-A", ua, url])
+        .output();
+    let mut hdr = BTreeMap::new();
+    let stdout = match out {
+        Ok(o) => o.stdout,
+        Err(_) => return (0, hdr),
+    };
+    let text = String::from_utf8_lossy(&stdout);
+    let mut status = 0u16;
+    for (i, line) in text.lines().enumerate() {
+        if i == 0 {
+            status = line.split_whitespace().nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+        } else if let Some((k, v)) = line.split_once(':') {
+            hdr.insert(k.trim().to_lowercase(), v.trim().to_string());
+        }
+    }
+    (status, hdr)
 }
 
 fn now_iso() -> String {
@@ -847,6 +983,10 @@ fn main() {
         "deploy" => cmd_deploy(rest),
         "publish-crate" => cmd_publish_crate(rest),
         "mesh" => cmd_mesh(rest),
+        "build-site" => build_site::cmd_build_site(rest),
+        "publish-site" => publish_site::cmd_publish_site(rest),
+        "publish-ipfs" => ipfs::cmd_publish_ipfs(rest),
+        "publish-nora-raw" => raw::cmd_publish_nora_raw(rest),
         "" | "help" | "--help" | "-h" => {
             print!("{}", usage());
             Ok(())
