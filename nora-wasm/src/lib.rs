@@ -4,8 +4,11 @@
 //! Tokio async runtime). What runs in a browser is only the part that is a
 //! pure function: SHA-256 artifact pinning, verification against a pinned
 //! hash, and NDJSON pin-log parsing/serialization. There is no network,
-//! no filesystem, no Tokio — the driver in `nora-wasm.js` does `fetch`
-//! and hands bytes in; every answer is checked against the hash before use.
+//! no filesystem, no Tokio — a wasm loader hands bytes in and every answer
+//! is checked against the hash before use.
+//!
+//! The module also carries the demo page HTML (`page.html`) through the
+//! `html_ptr`/`html_len` data-accessor exports, so the page needs no JavaScript.
 //!
 //! Two builds, one source:
 //!

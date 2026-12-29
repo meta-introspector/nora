@@ -24,6 +24,8 @@ It is also mirrored on public IPFS (`ipfs-public` Worker) and nora raw
   - `health`
 - `tools-rs/` — the Rust CLI `nora-site-tools` (see below).
 - `cargo-demo/` — a Cargo project that builds with the site as its registry.
+- `docs/site-and-tools.md` — how the site, the wasm page, the tools and the
+  publish steps fit together, with the current check results and known limits.
 
 ## Cargo registry on the site
 
