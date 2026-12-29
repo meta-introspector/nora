@@ -1,0 +1,2 @@
+[registries.nora-pkg-demo]
+index = "sparse+https://nora-pkg-demo.jmikedupont2.workers.dev/cargo/index/"
