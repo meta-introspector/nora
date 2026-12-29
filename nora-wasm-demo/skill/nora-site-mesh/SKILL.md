@@ -1,25 +1,29 @@
 ---
 name: nora-site-mesh
 description: >-
-  Build, deploy and mesh static NORA sites on Cloudflare Workers. Covers a
-  site with a static Cargo sparse registry, publishing your own crate to that
-  registry, deploying with publish-cf-worker.py, and aggregating several
-  sites' artifacts.json with mesh-sites.py. Use when asked to put a static
-  site or Cargo package on Cloudflare, to publish the nora-wasm-demo site,
-  or to list and combine artifacts from several sites into one mesh page.
+  Build, deploy and mesh static NORA sites on Cloudflare Workers with Rust and
+  Nix only. Covers a site with a static Cargo sparse registry, publishing your
+  own crate to that registry, deploying with nora-site-tools deploy, and
+  aggregating several sites' artifacts.json with nora-site-tools mesh. Use when
+  asked to put a static site or Cargo package on Cloudflare, to publish the
+  nora-wasm-demo site, or to list and combine artifacts from several sites into
+  one mesh page.
 ---
 
-# nora-site-mesh — static sites, Cargo packages and a site mesh on Cloudflare
+# nora-site-mesh — static sites, Cargo packages and a site mesh (Rust + Nix)
 
-Tools live in the repo: `nora-wasm-demo/tools/`
-(on this host: `~/projects/nora-fork/nora-wasm-demo/tools/`).
+Tools live in the repo: `nora-wasm-demo/tools-rs/`
+(on this host: `~/projects/nora-fork/nora-wasm-demo/tools-rs/`).
 Repo: `https://github.com/meta-introspector/nora`, branch `nora-wasm-demo`.
+Everything here is Rust (one CLI) and Nix (a flake). No Python, no JS.
 
-| tool | job |
+The CLI `nora-site-tools` has three subcommands:
+
+| subcommand | job |
 | --- | --- |
-| `publish-cf-worker.py` | deploy a static site directory to its own Cloudflare Worker and check every file's sha256 |
-| `publish-crate.py` | add a `.crate` file to a site's Cargo sparse registry (`cargo/index/...`, `cargo/api/v1/crates/...`) |
-| `mesh-sites.py` | read `artifacts.json` from several sites, dedupe by sha256, write `mesh.json` + `index.html` |
+| `deploy --site DIR --name WORKER [--no-verify]` | deploy a static site directory to its own Cloudflare Worker and check every file's sha256 |
+| `publish-crate --site DIR --crate PATH.crate [--base-url URL]` | add a `.crate` file to a site's Cargo sparse registry (`cargo/index/...`, `cargo/api/v1/crates/...`) |
+| `mesh --sites URL [URL ...] --out DIR [--title TITLE]` | read `artifacts.json` from several sites, dedupe by sha256, write `mesh.json` + `index.html` |
 
 Live examples:
 
@@ -27,10 +31,29 @@ Live examples:
 - `https://nora-pkg-demo.jmikedupont2.workers.dev/` — a site with one published crate (`nora-hello` 0.1.0).
 - `https://nora-mesh.jmikedupont2.workers.dev/` — the mesh page over `nora-wasm-demo`, its microsite copy, and `zos-cli`.
 
+## Build and run (Rust and Nix)
+
+```bash
+cd nora-wasm-demo/tools-rs
+cargo build --release
+./target/release/nora-site-tools --help
+```
+
+With Nix, from `nora-wasm-demo/`:
+
+```bash
+nix build                          # ./result/bin/nora-site-tools
+nix run .# -- deploy --site site --name nora-wasm-demo
+```
+
+The CLI shells out to `wrangler` (deploy), `sops` (credentials), `curl`
+(HTTP reads) and `tar`/`gzip` are not needed: crate unpacking uses the Rust
+`flate2` + `tar` crates.
+
 ## Credentials
 
-`publish-cf-worker.py` reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
-from the environment. If they are not set, it reads
+`deploy` reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the
+environment. If they are not set, it reads
 `["cloudflare"]["api_token"]` and `["cloudflare"]["account_id"]` from the sops
 registry (`KANT_SOPS_REGISTRY`, default
 `/mnt/data1/kant/pastebin/.sops/registry.sops.yaml`, age key at
@@ -50,8 +73,7 @@ For a Cargo registry, add `cargo/index/config.json` and
 ## 2. Deploy the site to a Cloudflare Worker
 
 ```bash
-python3 nora-wasm-demo/tools/publish-cf-worker.py \
-  --site ~/projects/my-site --name my-site
+nora-site-tools deploy --site ~/projects/my-site --name my-site
 ```
 
 It builds a small wrangler project (static assets only) in a temporary folder
@@ -67,20 +89,23 @@ Option `--no-verify` skips the read-back.
 ```bash
 cd ~/projects/my-crate && cargo package --allow-dirty
 
-python3 nora-wasm-demo/tools/publish-crate.py \
+nora-site-tools publish-crate \
   --site ~/projects/my-site \
   --crate target/package/my-crate-1.0.0.crate \
   --base-url https://my-site.jmikedupont2.workers.dev
 
-python3 nora-wasm-demo/tools/publish-cf-worker.py \
-  --site ~/projects/my-site --name my-site
+nora-site-tools deploy --site ~/projects/my-site --name my-site
 ```
 
-`publish-crate.py` reads `Cargo.toml` from inside the `.crate`, writes the
+`publish-crate` reads `Cargo.toml` from inside the `.crate`, writes the
 download file, appends (or replaces) the sparse index line, and with
 `--base-url` points `cargo/index/config.json` `dl`/`api` at the Worker.
 The index path is the normal Cargo layout: `<name>` 1 char -> `1/<name>`,
 2 chars -> `2/<name>`, 3 chars -> `3/<c>/<name>`, else `<2>/<2>/<name>`.
+
+Example crate and consumer: `nora-wasm-demo/examples/nora-hello/` and
+`nora-wasm-demo/examples/nora-hello-consumer/` (points at the `nora-pkg-demo`
+Worker). The demo registry site files are in `~/projects/nora-pkg-site/`.
 
 Consume it from another Rust project:
 
@@ -103,10 +128,6 @@ download, use a fresh `CARGO_HOME`:
 CARGO_HOME=$HOME/projects/my-crate-cargo-home cargo build
 ```
 
-Example crate and consumer: `nora-wasm-demo/examples/nora-hello/` and
-`nora-wasm-demo/examples/nora-hello-consumer/` (points at the `nora-pkg-demo`
-Worker). The demo registry site files are in `~/projects/nora-pkg-site/`.
-
 ## 4. Mesh several sites and aggregate their artifacts
 
 Each site exposes `artifacts.json`:
@@ -117,20 +138,19 @@ Each site exposes `artifacts.json`:
             "cid": "bafk...", "ipfs": "https://...", "nora": "https://..."}]}
 ```
 
-`mesh-sites.py` fetches `artifacts.json` from each site URL, dedupes files by
+`mesh` fetches `artifacts.json` from each site URL, dedupes files by
 sha256 (same file in two sites -> one artifact with both site labels), and
 writes the mesh directory:
 
 ```bash
-python3 nora-wasm-demo/tools/mesh-sites.py \
+nora-site-tools mesh \
   --sites https://nora-wasm-demo.jmikedupont2.workers.dev/ \
           https://kant-zk-relay-wasm.jmikedupont2.workers.dev/microsite/nora-wasm-demo/ \
           https://zos-cli.jmikedupont2.workers.dev/ \
   --out ~/projects/nora-mesh-site \
   --title "NORA mesh"
 
-python3 nora-wasm-demo/tools/publish-cf-worker.py \
-  --site ~/projects/nora-mesh-site --name nora-mesh
+nora-site-tools deploy --site ~/projects/nora-mesh-site --name nora-mesh
 ```
 
 Output: `index.html` (sites + unique artifact table), `mesh.json`
@@ -138,22 +158,22 @@ Output: `index.html` (sites + unique artifact table), `mesh.json`
 `artifacts.json` is skipped with a message on stderr.
 
 To add another site to the mesh: add its URL to `--sites`, rerun
-`mesh-sites.py`, then rerun `publish-cf-worker.py`.
+`mesh`, then rerun `deploy`.
 
-## 5. Other copies (optional)
+## 5. archive.org copy (optional)
 
-- Public IPFS + nora raw for site files:
-  `python3 nora-wasm-demo/tools/publish-ipfs-public-files.py --root <site> --coll <name> --nora-prefix <name>/<version> <files...>`
-- Cloudflare microsite path: `python3 nora-wasm-demo/tools/publish-nora-site.py --site-dir <site> --slug <slug>`
-- archive.org item:
-  `zos archive upload <file> --item <item> --title .. --creator .. --mediatype software --collection opensource --date YYYY-MM-DD`
-  (`zos archive upload` PUTs one file with `x-archive-auto-make-bucket: 1`;
-  the item catalog can take minutes before files show in metadata).
+```bash
+zos archive upload <file> --item <item> --title .. --creator .. \
+  --mediatype software --collection opensource --date YYYY-MM-DD
+```
+
+`zos archive upload` (Rust) PUTs one file with `x-archive-auto-make-bucket: 1`;
+the item catalog can take minutes before files show in metadata.
 
 ## Limits
 
 - Worker static assets: 25 MiB per file, 20,000 files per Worker.
-- `publish-cf-worker.py` copies the site tree to a temp folder next to the
-  site and deletes it after deploy.
-- `publish-crate.py` reads `[dependencies]`, `[target.*.dependencies]` and
+- `deploy` copies the site tree to a temp folder next to the site and
+  deletes it after deploy.
+- `publish-crate` reads `[dependencies]`, `[target.*.dependencies]` and
   `[features]`; path dependencies are not rewritten.

@@ -63,22 +63,31 @@ Deploy the Worker:
   (needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; the sops registry
   `cloudflare.api_token` / `cloudflare.account_id` works).
 
-Or deploy through the tool (same wrangler project, created in a temp folder):
+Or deploy through the Rust CLI (same wrangler project, created in a temp folder):
 
-    python3 tools/publish-cf-worker.py --site site --name nora-wasm-demo
+    cargo build --release --manifest-path tools-rs/Cargo.toml
+    tools-rs/target/release/nora-site-tools deploy --site site --name nora-wasm-demo
 
-## Skill, tools and examples
+## Skill, tools and examples (Rust + Nix)
 
 `skill/nora-site-mesh/SKILL.md` (installed at
 `~/.agents/skills/nora-site-mesh/SKILL.md`) is the guide for static sites,
 Cargo packages and a site mesh on Cloudflare Workers.
 
-- `tools/publish-cf-worker.py --site DIR --name WORKER` — deploy a static site
-  directory to its own Cloudflare Worker and check every file's sha256.
-- `tools/publish-crate.py --site DIR --crate PATH.crate [--base-url URL]` — add
-  a `.crate` to the site's Cargo sparse registry.
-- `tools/mesh-sites.py --sites URL... --out DIR` — read `artifacts.json` from
-  several sites, dedupe by sha256, write `mesh.json` + `index.html`.
+`tools-rs/` is the `nora-site-tools` CLI (Rust, no Python, no JS):
+
+- `nora-site-tools deploy --site DIR --name WORKER [--no-verify]` — deploy a
+  static site directory to its own Cloudflare Worker and check every file's
+  sha256.
+- `nora-site-tools publish-crate --site DIR --crate PATH.crate [--base-url URL]`
+  — add a `.crate` to the site's Cargo sparse registry.
+- `nora-site-tools mesh --sites URL... --out DIR [--title TITLE]` — read
+  `artifacts.json` from several sites, dedupe by sha256, write `mesh.json` +
+  `index.html`.
+
+`flake.nix` builds the CLI with Nix: `nix build` (from this directory) gives
+`./result/bin/nora-site-tools`; `nix run .# -- mesh ...` runs it directly.
+
 - `examples/nora-hello/` — demo crate served from a static registry.
 - `examples/nora-hello-consumer/` — Cargo project that builds with the
   `nora-pkg-demo` Worker registry.
