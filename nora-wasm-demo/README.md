@@ -26,6 +26,10 @@ It is also mirrored on public IPFS (`ipfs-public` Worker) and nora raw
 - `cargo-demo/` — a Cargo project that builds with the site as its registry.
 - `docs/site-and-tools.md` — how the site, the wasm page, the tools and the
   publish steps fit together, with the current check results and known limits.
+- `docs/nora-vendor-migration.md` — how the flakes moved from `vendor/` to
+  crates fetched from nora, with commits, tests and limits.
+- `docs/wasm-publish-action.md` — survey of related work by other agents and
+  the design of a reusable wasm-only publish action.
 
 ## Cargo registry on the site
 
