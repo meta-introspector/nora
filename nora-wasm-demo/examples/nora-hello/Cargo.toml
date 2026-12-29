@@ -1,0 +1,9 @@
+[package]
+name = "nora-hello"
+version = "0.1.0"
+edition = "2021"
+description = "Demo crate served from a static Cargo registry on a Cloudflare Worker"
+license = "MIT"
+
+[lib]
+path = "src/lib.rs"

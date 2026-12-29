@@ -1,0 +1,159 @@
+---
+name: nora-site-mesh
+description: >-
+  Build, deploy and mesh static NORA sites on Cloudflare Workers. Covers a
+  site with a static Cargo sparse registry, publishing your own crate to that
+  registry, deploying with publish-cf-worker.py, and aggregating several
+  sites' artifacts.json with mesh-sites.py. Use when asked to put a static
+  site or Cargo package on Cloudflare, to publish the nora-wasm-demo site,
+  or to list and combine artifacts from several sites into one mesh page.
+---
+
+# nora-site-mesh — static sites, Cargo packages and a site mesh on Cloudflare
+
+Tools live in the repo: `nora-wasm-demo/tools/`
+(on this host: `~/projects/nora-fork/nora-wasm-demo/tools/`).
+Repo: `https://github.com/meta-introspector/nora`, branch `nora-wasm-demo`.
+
+| tool | job |
+| --- | --- |
+| `publish-cf-worker.py` | deploy a static site directory to its own Cloudflare Worker and check every file's sha256 |
+| `publish-crate.py` | add a `.crate` file to a site's Cargo sparse registry (`cargo/index/...`, `cargo/api/v1/crates/...`) |
+| `mesh-sites.py` | read `artifacts.json` from several sites, dedupe by sha256, write `mesh.json` + `index.html` |
+
+Live examples:
+
+- `https://nora-wasm-demo.jmikedupont2.workers.dev/` — the NORA GUI site and Cargo registry.
+- `https://nora-pkg-demo.jmikedupont2.workers.dev/` — a site with one published crate (`nora-hello` 0.1.0).
+- `https://nora-mesh.jmikedupont2.workers.dev/` — the mesh page over `nora-wasm-demo`, its microsite copy, and `zos-cli`.
+
+## Credentials
+
+`publish-cf-worker.py` reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+from the environment. If they are not set, it reads
+`["cloudflare"]["api_token"]` and `["cloudflare"]["account_id"]` from the sops
+registry (`KANT_SOPS_REGISTRY`, default
+`/mnt/data1/kant/pastebin/.sops/registry.sops.yaml`, age key at
+`SOPS_AGE_KEY_FILE`, default `~/.config/sops/age/keys.txt`). Values stay in the
+child environment and are never printed.
+
+That token can deploy Workers. It gets HTTP 403 on the Cloudflare Pages API, so
+this skill deploys Workers (`*.workers.dev`), not `*.pages.dev` projects.
+
+## 1. Make a site directory
+
+A site is a directory with `index.html`. Add `_headers` with
+`/*` / `Cache-Control: no-store` to keep browsers from caching old pages.
+For a Cargo registry, add `cargo/index/config.json` and
+`cargo/api/v1/crates/.../download` (step 3 writes these).
+
+## 2. Deploy the site to a Cloudflare Worker
+
+```bash
+python3 nora-wasm-demo/tools/publish-cf-worker.py \
+  --site ~/projects/my-site --name my-site
+```
+
+It builds a small wrangler project (static assets only) in a temporary folder
+next to the site, runs `wrangler deploy`, deletes the folder, reads every file
+back from `https://<name>.<subdomain>.workers.dev/` and compares sha256.
+Prints a JSON receipt (`ok`, `url`, `version`, `verified_files`,
+`total_files`). Exit code 1 if the deploy fails or a file differs.
+
+Option `--no-verify` skips the read-back.
+
+## 3. Publish your own Cargo package to the site
+
+```bash
+cd ~/projects/my-crate && cargo package --allow-dirty
+
+python3 nora-wasm-demo/tools/publish-crate.py \
+  --site ~/projects/my-site \
+  --crate target/package/my-crate-1.0.0.crate \
+  --base-url https://my-site.jmikedupont2.workers.dev
+
+python3 nora-wasm-demo/tools/publish-cf-worker.py \
+  --site ~/projects/my-site --name my-site
+```
+
+`publish-crate.py` reads `Cargo.toml` from inside the `.crate`, writes the
+download file, appends (or replaces) the sparse index line, and with
+`--base-url` points `cargo/index/config.json` `dl`/`api` at the Worker.
+The index path is the normal Cargo layout: `<name>` 1 char -> `1/<name>`,
+2 chars -> `2/<name>`, 3 chars -> `3/<c>/<name>`, else `<2>/<2>/<name>`.
+
+Consume it from another Rust project:
+
+```toml
+# .cargo/config.toml
+[registries.my-site]
+index = "sparse+https://my-site.jmikedupont2.workers.dev/cargo/index/"
+```
+
+```toml
+# Cargo.toml
+[dependencies]
+my-crate = { version = "1.0.0", registry = "my-site" }
+```
+
+Then `cargo build` downloads the crate from the Worker. To check a clean
+download, use a fresh `CARGO_HOME`:
+
+```bash
+CARGO_HOME=$HOME/projects/my-crate-cargo-home cargo build
+```
+
+Example crate and consumer: `nora-wasm-demo/examples/nora-hello/` and
+`nora-wasm-demo/examples/nora-hello-consumer/` (points at the `nora-pkg-demo`
+Worker). The demo registry site files are in `~/projects/nora-pkg-site/`.
+
+## 4. Mesh several sites and aggregate their artifacts
+
+Each site exposes `artifacts.json`:
+
+```json
+{"name": "...", "version": "...", "repo": "...", "published": "...",
+ "files": [{"name": "...", "role": "...", "bytes": 123, "sha256": "...",
+            "cid": "bafk...", "ipfs": "https://...", "nora": "https://..."}]}
+```
+
+`mesh-sites.py` fetches `artifacts.json` from each site URL, dedupes files by
+sha256 (same file in two sites -> one artifact with both site labels), and
+writes the mesh directory:
+
+```bash
+python3 nora-wasm-demo/tools/mesh-sites.py \
+  --sites https://nora-wasm-demo.jmikedupont2.workers.dev/ \
+          https://kant-zk-relay-wasm.jmikedupont2.workers.dev/microsite/nora-wasm-demo/ \
+          https://zos-cli.jmikedupont2.workers.dev/ \
+  --out ~/projects/nora-mesh-site \
+  --title "NORA mesh"
+
+python3 nora-wasm-demo/tools/publish-cf-worker.py \
+  --site ~/projects/nora-mesh-site --name nora-mesh
+```
+
+Output: `index.html` (sites + unique artifact table), `mesh.json`
+(`sites`, `artifacts`, `counts`), `_headers` (no-store). A site without
+`artifacts.json` is skipped with a message on stderr.
+
+To add another site to the mesh: add its URL to `--sites`, rerun
+`mesh-sites.py`, then rerun `publish-cf-worker.py`.
+
+## 5. Other copies (optional)
+
+- Public IPFS + nora raw for site files:
+  `python3 nora-wasm-demo/tools/publish-ipfs-public-files.py --root <site> --coll <name> --nora-prefix <name>/<version> <files...>`
+- Cloudflare microsite path: `python3 nora-wasm-demo/tools/publish-nora-site.py --site-dir <site> --slug <slug>`
+- archive.org item:
+  `zos archive upload <file> --item <item> --title .. --creator .. --mediatype software --collection opensource --date YYYY-MM-DD`
+  (`zos archive upload` PUTs one file with `x-archive-auto-make-bucket: 1`;
+  the item catalog can take minutes before files show in metadata).
+
+## Limits
+
+- Worker static assets: 25 MiB per file, 20,000 files per Worker.
+- `publish-cf-worker.py` copies the site tree to a temp folder next to the
+  site and deletes it after deploy.
+- `publish-crate.py` reads `[dependencies]`, `[target.*.dependencies]` and
+  `[features]`; path dependencies are not rewritten.
